@@ -9,8 +9,15 @@ app.get("/users/one", (req, res, next) => {
     res.send("Users fetched succesfully")
 })
 
-app.get("/users/two", auth, (req, res, next) => {
-    res.send("Users fetched succesfullyyy")
+app.get("/users/two", (req, res, next) => {
+    // res.send("Users fetched succesfullyyy")
+    throw new Error("dfjbdj")
+})
+
+app.use("/users", (err, req, res, next) => {
+    if(err){
+        res.status(404).send("Opps error")
+    }
 })
 
 app.listen(4000, () => {
