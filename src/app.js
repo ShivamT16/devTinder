@@ -1,25 +1,38 @@
 const express = require('express');
-const { auth } = require('./middlewares/auth');
+const {connectDB} = require('./config/database')
+// const { auth } = require('./middlewares/auth');
+const User = require('./models/user');
 
 const app = express();
 
-app.use("/users", auth)
-
-app.get("/users/one", (req, res, next) => {
-    res.send("Users fetched succesfully")
-})
-
-app.get("/users/two", (req, res, next) => {
-    // res.send("Users fetched succesfullyyy")
-    throw new Error("dfjbdj")
-})
-
-app.use("/users", (err, req, res, next) => {
-    if(err){
-        res.status(404).send("Opps error")
+app.post("/signup", async (req,res) => {
+    const userObject = {
+    firstName: "Hello",
+    lastName: "world",
+    age: 12,
+    gender: "None",
+    email: "hello@world.com",
+    password: "jabbaDabba"
     }
+    const user = new User(userObject)
+
+    try {
+        await user.save()
+        res.status(200).send("User created successfully")
+    } catch (error) {
+        res.status(401).send("Erro creating user", error)
+    }
+    
 })
 
-app.listen(4000, () => {
-    console.log('Server is running on port 4000')
+connectDB()
+.then(() => {
+    console.log('Database connection established.');
+    app.listen(4000, () => {
+        console.log('Server is running on port 4000')
+    })
 })
+.catch((err) => {
+    console.log("Error while connecting to database", err)
+})
+
